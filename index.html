@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pixel Palette Generator</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0f1117;
+      --bg-secondary: #171a23;
+      --card: rgba(255,255,255,0.04);
+      --border: rgba(255,255,255,0.08);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #7c3aed;
+      --accent-2: #06b6d4;
+      --success: #10b981;
+      --shadow: 0 10px 40px rgba(0,0,0,.35);
+      --radius: 22px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(124,58,237,.18), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(6,182,212,.12), transparent 30%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: min(1200px, 92%);
+      margin: auto;
+    }
+
+    header {
+      padding: 42px 0 20px;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+
+    .hero-text {
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: .9rem;
+      margin-bottom: 22px;
+      backdrop-filter: blur(12px);
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 6vw, 5rem);
+      line-height: 1;
+      font-weight: 800;
+      margin-bottom: 18px;
+      letter-spacing: -2px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #8b5cf6, #22d3ee);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.1rem;
+      line-height: 1.7;
+      max-width: 700px;
+    }
+
+    .hero-card {
+      width: 320px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+
+    .mini-preview {
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      gap: 6px;
+      margin-top: 18px;
+    }
+
+    .mini-preview div {
+      aspect-ratio: 1;
+      border-radius: 10px;
+    }
+
+    main {
+      padding: 20px 0 80px;
+    }
+
+    .panel {
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+
+    .controls-group {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    button, select {
+      border: none;
+      outline: none;
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      transition: .25s ease;
+    }
+
+    .btn {
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      font-size: .95rem;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      background: rgba(255,255,255,.1);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border: none;
+    }
+
+    .btn-primary:hover {
+      opacity: .92;
+    }
+
+    select {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.05);
+      color: white;
+      border: 1px solid var(--border);
+    }
+
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 18px;
+    }
+
+    .color-card {
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      transition: .25s ease;
+    }
+
+    .color-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255,255,255,.16);
+    }
+
+    .color-preview {
+      height: 140px;
+      position: relative;
+    }
+
+    .copy-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(0,0,0,.35);
+      border: 1px solid rgba(255,255,255,.15);
+      backdrop-filter: blur(10px);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: .8rem;
+      color: white;
+    }
+
+    .color-info {
+      padding: 16px;
+    }
+
+    .hex {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .rgb {
+      color: var(--muted);
+      font-size: .9rem;
+      margin-bottom: 14px;
+    }
+
+    .color-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .small-btn {
+      flex: 1;
+      padding: 11px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.06);
+      color: white;
+      border: 1px solid rgba(255,255,255,.08);
+      font-size: .85rem;
+      font-weight: 600;
+    }
+
+    .small-btn:hover {
+      background: rgba(255,255,255,.12);
+    }
+
+    .bottom-section {
+      margin-top: 30px;
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: 24px;
+    }
+
+    .export-box,
+    .tips-box {
+      background: rgba(255,255,255,.03);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+    }
+
+    .export-box textarea {
+      width: 100%;
+      height: 140px;
+      margin-top: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: #0b0d13;
+      color: white;
+      padding: 14px;
+      resize: none;
+      font-family: monospace;
+    }
+
+    .tips-box ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .tips-box li {
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    footer {
+      padding: 35px 0 50px;
+      text-align: center;
+      color: var(--muted);
+      font-size: .92rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 25px;
+      left: 50%;
+      transform: translateX(-50%) translateY(30px);
+      background: rgba(16,185,129,.12);
+      color: #a7f3d0;
+      border: 1px solid rgba(16,185,129,.3);
+      backdrop-filter: blur(14px);
+      padding: 14px 18px;
+      border-radius: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: .3s ease;
+      font-weight: 600;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      .bottom-section {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .hero-card {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .panel {
+        padding: 20px;
+      }
+
+      .top-controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .controls-group {
+        width: 100%;
+      }
+
+      .controls-group > * {
+        width: 100%;
+      }
+
+      h1 {
+        line-height: 1.1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="container hero">
+      <div class="hero-text">
+        <div class="badge">
+          🎨 Pixel Art Toolkit
+        </div>
+
+        <h1>
+          Generador de
+          <span class="gradient-text">Paletas Pixel Art</span>
+        </h1>
+
+        <p class="subtitle">
+          Creá paletas modernas para videojuegos, pixel art, UI retro y proyectos creativos.
+          Generación instantánea, exportación rápida y diseño profesional desde el primer momento.
+        </p>
+      </div>
+
+      <div class="hero-card">
+        <strong>Preview</strong>
+
+        <div class="mini-preview" id="miniPreview">
+          <div style="background:#ff595e"></div>
+          <div style="background:#ffca3a"></div>
+          <div style="background:#8ac926"></div>
+          <div style="background:#1982c4"></div>
+          <div style="background:#6a4c93"></div>
+          <div style="background:#f72585"></div>
+          <div style="background:#4cc9f0"></div>
+          <div style="background:#7209b7"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <section class="panel">
+
+        <div class="top-controls">
+
+          <div class="controls-group">
+            <button class="btn btn-primary" id="generateBtn">
+              Generar Paleta
+            </button>
+
+            <button class="btn" id="randomizeBtn">
+              Randomizar
+            </button>
+          </div>
+
+          <div class="controls-group">
+            <select id="paletteType">
+              <option value="retro">Retro</option>
+              <option value="cyberpunk">Cyberpunk</option>
+              <option value="forest">Forest</option>
+              <option value="sunset">Sunset</option>
+              <option value="pastel">Pastel</option>
+              <option value="neon">Neon</option>
+            </select>
+          </div>
+
+        </div>
+
+        <div class="palette-grid" id="paletteGrid"></div>
+
+        <div class="bottom-section">
+
+          <div class="export-box">
+            <h3>Exportar colores</h3>
+
+            <textarea id="exportArea" readonly></textarea>
+
+            <div style="margin-top:16px;">
+              <button class="btn btn-primary" id="copyAllBtn">
+                Copiar Paleta
+              </button>
+            </div>
+          </div>
+
+          <div class="tips-box">
+            <h3>Consejos</h3>
+
+            <ul>
+              <li>🕹️ Usá pocas tonalidades para un estilo pixel retro más limpio.</li>
+              <li>🌑 Combiná colores oscuros con uno brillante para destacar elementos.</li>
+              <li>🎨 Las paletas limitadas suelen verse más profesionales.</li>
+              <li>⚡ Probá estilos cyberpunk para efectos neón y sci-fi.</li>
+            </ul>
+          </div>
+
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    Hecho para creadores de pixel art • Diseño moderno responsive
+  </footer>
+
+  <div class="toast" id="toast">
+    Color copiado al portapapeles
+  </div>
+
+  <script>
+    const paletteGrid = document.getElementById('paletteGrid');
+    const exportArea = document.getElementById('exportArea');
+    const paletteType = document.getElementById('paletteType');
+    const toast = document.getElementById('toast');
+
+    const palettes = {
+      retro: ['#2D1B00','#5A3A22','#A64B2A','#E39F6D','#F6D7B0','#7C9D96'],
+      cyberpunk: ['#ff00ff','#00ffff','#240046','#3c096c','#f72585','#4cc9f0'],
+      forest: ['#1B4332','#2D6A4F','#40916C','#74C69D','#95D5B2','#D8F3DC'],
+      sunset: ['#ff6b6b','#f06595','#cc5de8','#845ef7','#5c7cfa','#339af0'],
+      pastel: ['#ffd6e0','#ffe5b4','#d8f3dc','#cde7ff','#e4c1f9','#f9bec7'],
+      neon: ['#39ff14','#ff3131','#00e5ff','#fff01f','#ff00ff','#ffffff']
+    };
+
+    function hexToRgb(hex) {
+      const bigint = parseInt(hex.slice(1), 16);
+
+      const r = (bigint >> 16) & 255;
+      const g = (bigint >> 8) & 255;
+      const b = bigint & 255;
+
+      return `rgb(${r}, ${g}, ${b})`;
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 1800);
+    }
+
+    function copyText(text, message = 'Copiado') {
+      navigator.clipboard.writeText(text);
+      showToast(message);
+    }
+
+    function renderPalette(colors) {
+      paletteGrid.innerHTML = '';
+
+      exportArea.value = colors.join(', ');
+
+      colors.forEach(color => {
+        const card = document.createElement('div');
+        card.className = 'color-card';
+
+        card.innerHTML = `
+          <div class="color-preview" style="background:${color}">
+            <div class="copy-badge">Pixel</div>
+          </div>
+
+          <div class="color-info">
+            <div class="hex">${color}</div>
+            <div class="rgb">${hexToRgb(color)}</div>
+
+            <div class="color-actions">
+              <button class="small-btn copy-btn">
+                Copiar HEX
+              </button>
+
+              <button class="small-btn">
+                Favorito
+              </button>
+            </div>
+          </div>
+        `;
+
+        const copyBtn = card.querySelector('.copy-btn');
+
+        copyBtn.addEventListener('click', () => {
+          copyText(color, `${color} copiado`);
+        });
+
+        paletteGrid.appendChild(card);
+      });
+    }
+
+    function generateRandomPalette() {
+      const colors = [];
+
+      for(let i = 0; i < 6; i++) {
+        const randomColor =
+          '#' +
+          Math.floor(Math.random() * 16777215)
+          .toString(16)
+          .padStart(6, '0');
+
+        colors.push(randomColor);
+      }
+
+      renderPalette(colors);
+    }
+
+    document.getElementById('generateBtn')
+      .addEventListener('click', () => {
+        renderPalette(palettes[paletteType.value]);
+      });
+
+    document.getElementById('randomizeBtn')
+      .addEventListener('click', generateRandomPalette);
+
+    document.getElementById('copyAllBtn')
+      .addEventListener('click', () => {
+        copyText(exportArea.value, 'Paleta copiada');
+      });
+
+    renderPalette(palettes.retro);
+  </script>
+
+</body>
+</html>
